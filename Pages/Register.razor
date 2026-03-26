@@ -1,0 +1,103 @@
+@page "/register/{Id:int}"
+@using EventEase.Models
+@using EventEase.Services
+@inject UserSession UserSession
+@inject AttendanceTracker AttendanceTracker
+@inject NavigationManager NavManager
+
+<h1>Register for Event</h1>
+
+@if (!string.IsNullOrEmpty(successMessage))
+{
+    <div class="alert alert-success">
+        @successMessage
+    </div>
+}
+
+@if (!string.IsNullOrEmpty(errorMessage))
+{
+    <div class="alert alert-danger">
+        @errorMessage
+    </div>
+}
+
+<EditForm Model="registration" OnValidSubmit="HandleSubmit" OnInvalidSubmit="HandleInvalidSubmit">
+    <DataAnnotationsValidator />
+
+    <div class="form-group">
+        <label for="name">Full Name *</label>
+        <InputText id="name" class="form-control" @bind-Value="registration.Name" />
+        <ValidationMessage For="() => registration.Name" />
+    </div>
+
+    <div class="form-group">
+        <label for="email">Email *</label>
+        <InputText id="email" type="email" class="form-control" @bind-Value="registration.Email" />
+        <ValidationMessage For="() => registration.Email" />
+    </div>
+
+    <div class="form-group">
+        <label for="phone">Phone Number *</label>
+        <InputText id="phone" class="form-control" @bind-Value="registration.PhoneNumber" />
+        <ValidationMessage For="() => registration.PhoneNumber" />
+    </div>
+
+    <div class="form-group form-check">
+        <InputCheckbox id="terms" class="form-check-input" @bind-Value="registration.AcceptTerms" />
+        <label class="form-check-label" for="terms">
+            I accept the terms and conditions *
+        </label>
+        <ValidationMessage For="() => registration.AcceptTerms" />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Register</button>
+    <a href="/events/@Id" class="btn btn-secondary">Cancel</a>
+</EditForm>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private Registration registration = new();
+    private string successMessage = string.Empty;
+    private string errorMessage = string.Empty;
+
+    protected override void OnInitialized()
+    {
+        registration.EventId = Id;
+    }
+
+    private void HandleSubmit()
+    {
+        successMessage = string.Empty;
+        errorMessage = string.Empty;
+
+        try
+        {
+            // Update user session
+            UserSession.CurrentUserName = registration.Name;
+            UserSession.CurrentUserEmail = registration.Email;
+            UserSession.RegisterForEvent(Id);
+
+            // Register attendance
+            AttendanceTracker.RegisterAttendance(Id, registration.Email);
+
+            successMessage = $"Thank you for registering, {registration.Name}! You will receive a confirmation email at {registration.Email}.";
+
+            // Redirect after 2 seconds
+            Task.Delay(2000).ContinueWith(_ =>
+            {
+                NavManager.NavigateTo($"/events/{Id}");
+            });
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"An error occurred during registration: {ex.Message}";
+        }
+    }
+
+    private void HandleInvalidSubmit()
+    {
+        errorMessage = "Please correct the errors below before submitting.";
+    }
+}

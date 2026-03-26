@@ -1,0 +1,74 @@
+@inject AttendanceTracker AttendanceTracker
+
+<div class="attendance-tracker">
+    <h4>Attendance Statistics</h4>
+    
+    @if (EventId > 0)
+    {
+        <div class="stats">
+            <div class="stat-item">
+                <strong>Total Registrations:</strong> @registrationCount
+            </div>
+            <div class="stat-item">
+                <strong>Attendance Confirmed:</strong> @attendanceCount
+            </div>
+            @if (registrationCount > 0)
+            {
+                <div class="stat-item">
+                    <strong>Attendance Rate:</strong> @attendancePercentage%
+                </div>
+            }
+        </div>
+
+        @if (attendees.Count > 0)
+        {
+            <h5>Registered Attendees</h5>
+            <ul class="attendee-list">
+                @foreach (var attendee in attendees)
+                {
+                    <li>
+                        @attendee.UserEmail
+                        @if (attendee.IsAttended)
+                        {
+                            <span class="badge bg-success">Attended</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">Registered</span>
+                        }
+                    </li>
+                }
+            </ul>
+        }
+    }
+</div>
+
+@code {
+    [Parameter]
+    public int EventId { get; set; }
+
+    private IReadOnlyList<AttendanceRecord> attendees = new List<AttendanceRecord>();
+    private int registrationCount = 0;
+    private int attendanceCount = 0;
+    private int attendancePercentage = 0;
+
+    protected override void OnInitialized()
+    {
+        UpdateAttendanceData();
+        AttendanceTracker.OnAttendanceUpdated += UpdateAttendanceData;
+    }
+
+    private void UpdateAttendanceData()
+    {
+        attendees = AttendanceTracker.GetEventAttendees(EventId);
+        registrationCount = AttendanceTracker.GetRegistrationCount(EventId);
+        attendanceCount = AttendanceTracker.GetAttendanceCount(EventId);
+        attendancePercentage = registrationCount > 0 ? (attendanceCount * 100) / registrationCount : 0;
+    }
+
+    void IAsyncDisposable.DisposeAsync()
+    {
+        AttendanceTracker.OnAttendanceUpdated -= UpdateAttendanceData;
+        return ValueTask.CompletedTask;
+    }
+}

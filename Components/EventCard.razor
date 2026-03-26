@@ -1,0 +1,21 @@
+@if (Event != null && !string.IsNullOrEmpty(Event.Name))
+{
+    <div class="event-card">
+        <h3>@Event.Name</h3>
+        <p><strong>Date:</strong> @Event.Date.ToShortDateString()</p>
+        <p><strong>Location:</strong> @Event.Location</p>
+
+        <a href="/events/@Event.Id">View Details</a>
+    </div>
+}
+else
+{
+    <div class="event-card error">
+        <p>Invalid event data</p>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public EventEase.Models.Event? Event { get; set; }
+}

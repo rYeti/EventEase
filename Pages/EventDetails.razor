@@ -1,0 +1,48 @@
+@page "/events/{Id:int}"
+@using EventEase.Models
+@inject NavigationManager NavManager
+
+<h1>Event Details</h1>
+
+@if (selectedEvent == null)
+{
+    <p>Event not found.</p>
+    <a href="/events">Back to Events</a>
+}
+else
+{
+    <h2>@selectedEvent.Name</h2>
+    <p>Date: @selectedEvent.Date.ToString("D")</p>
+    <p>Location: @selectedEvent.Location</p>
+
+    <button @onclick="GoToRegister" class="btn btn-primary">Register</button>
+    <a href="/events" class="btn btn-secondary">Back to Events</a>
+
+    <hr />
+    
+    <AttendanceDisplay EventId="@Id" />
+}
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private Event? selectedEvent;
+
+    protected override void OnInitialized()
+    {
+        // Mock lookup (replace later with service)
+        var events = new List<Event>
+        {
+            new Event { Id = 1, Name = "Tech Conference", Date = DateTime.Now.AddDays(10), Location = "Berlin" },
+            new Event { Id = 2, Name = "Business Meetup", Date = DateTime.Now.AddDays(20), Location = "Munich" }
+        };
+
+        selectedEvent = events.FirstOrDefault(e => e.Id == Id);
+    }
+
+    private void GoToRegister()
+    {
+        NavManager.NavigateTo($"/register/{Id}");
+    }
+}

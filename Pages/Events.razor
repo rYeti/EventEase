@@ -1,0 +1,21 @@
+@page "/events"
+@using EventEase.Models
+@using EventEase.Components
+
+<h1>Events</h1>
+
+<div class="event-list">
+    @foreach (var ev in events)
+    {
+        <EventCard @key="ev.Id" Event="ev" />
+    }
+</div>
+
+@code {
+    private List<Event> events = new()
+    {
+        new Event { Id = 1, Name = "Tech Conference", Date = DateTime.Now.AddDays(10), Location = "Berlin" },
+        new Event { Id = 2, Name = "Business Meetup", Date = DateTime.Now.AddDays(20), Location = "Munich" },
+        new Event { Id = 3, Name = "Startup Pitch Night", Date = DateTime.Now.AddDays(30), Location = "Hamburg" }
+    };
+}

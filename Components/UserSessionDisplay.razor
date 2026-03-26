@@ -1,0 +1,35 @@
+@inject UserSession UserSession
+
+<div class="user-session-info">
+    @if (UserSession.IsUserLoggedIn)
+    {
+        <div class="user-logged-in">
+            <span>Logged in as: <strong>@UserSession.CurrentUserName</strong></span>
+            <button class="btn btn-sm btn-outline-secondary" @onclick="LogOut">Log Out</button>
+        </div>
+    }
+    else
+    {
+        <div class="user-logged-out">
+            <span>Not logged in</span>
+        </div>
+    }
+</div>
+
+@code {
+    protected override void OnInitialized()
+    {
+        UserSession.OnSessionChanged += StateHasChanged;
+    }
+
+    private void LogOut()
+    {
+        UserSession.ClearSession();
+    }
+
+    void IAsyncDisposable.DisposeAsync()
+    {
+        UserSession.OnSessionChanged -= StateHasChanged;
+        return ValueTask.CompletedTask;
+    }
+}
